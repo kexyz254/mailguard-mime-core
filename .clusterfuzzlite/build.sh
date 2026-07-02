@@ -44,6 +44,7 @@ SOURCES=(
     src/smtp_conversation_parser.cc
     src/email_validator.cc
     src/html_detector.cc
+    src/corpus_generator.cc
 )
 
 OBJECTS=()
