@@ -39,6 +39,7 @@ SOURCES=(
     src/dkim_signature_parser.cc
     src/message_id_parser.cc
     src/mime_type_utils.cc
+    src/received_header_parser.cc
 )
 
 OBJECTS=()

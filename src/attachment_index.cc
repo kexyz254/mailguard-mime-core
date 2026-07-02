@@ -1,5 +1,4 @@
-// attachment_index.cc - MailGuard MIME Core implementation
-// Enhanced with RFC 2231 parameter combining.
+// attachment_index.cc - Enhanced attachment indexer.
 
 #include "mailguard/attachment_index.h"
 #include "mailguard/rfc822_header.h"
@@ -13,33 +12,22 @@ namespace mailguard {
 
 namespace {
 
-void collect_attachments(const mime_part& part, std::vector<attachment_info>& attachments) {
-    // Look for Content-Disposition: attachment
+void collect(const mime_part& part, std::vector<attachment_info>& out) {
     for (auto& h : part.headers) {
         if (h.name == "content-disposition") {
             auto disp = parse_content_disposition(h.body);
             if (disp.type == disposition_type::ATTACHMENT) {
                 attachment_info info;
-                // Combine parameters with RFC 2231 support
                 auto combined = combine_rfc2231_params(disp.params);
                 for (auto& p : combined) {
-                    if (p.first == "filename") {
-                        info.filename = p.second;
-                        break;
-                    }
+                    if (p.first == "filename") { info.filename = p.second; break; }
                 }
                 if (info.filename.empty()) {
-                    // fallback: Content-Type name
                     for (auto& h2 : part.headers) {
                         if (h2.name == "content-type") {
-                            auto ct_params = parse_header_params(h2.body);
-                            auto combined_ct = combine_rfc2231_params(ct_params);
-                            for (auto& p : combined_ct) {
-                                if (p.first == "name") {
-                                    info.filename = p.second;
-                                    break;
-                                }
-                            }
+                            auto ct = parse_header_params(h2.body);
+                            auto comb = combine_rfc2231_params(ct);
+                            for (auto& p : comb) if (p.first == "name") { info.filename = p.second; break; }
                             break;
                         }
                     }
@@ -47,50 +35,41 @@ void collect_attachments(const mime_part& part, std::vector<attachment_info>& at
                 info.mime_type = "application/octet-stream";
                 for (auto& h2 : part.headers) {
                     if (h2.name == "content-type") {
-                        auto colon = h2.body.find(';');
-                        info.mime_type = (colon != std::string::npos) ? h2.body.substr(0, colon) : h2.body;
+                        info.mime_type = normalise_mime_type(h2.body);
                         break;
                     }
                 }
                 info.size = part.body.size();
-                attachments.push_back(std::move(info));
+                out.push_back(std::move(info));
                 return;
             }
         }
     }
-
-    // Leaf part with name param
+    // leaf part with name
     if (part.sub_parts.empty() && !part.body.empty()) {
         for (auto& h : part.headers) {
             if (h.name == "content-type") {
-                auto ct_params = parse_header_params(h.body);
-                auto combined_ct = combine_rfc2231_params(ct_params);
-                for (auto& p : combined_ct) {
-                    if (p.first == "name") {
-                        attachment_info info;
-                        info.filename = p.second;
-                        auto colon = h.body.find(';');
-                        info.mime_type = (colon != std::string::npos) ? h.body.substr(0, colon) : h.body;
-                        info.size = part.body.size();
-                        attachments.push_back(std::move(info));
-                        return;
-                    }
+                auto ct = parse_header_params(h.body);
+                auto comb = combine_rfc2231_params(ct);
+                for (auto& p : comb) if (p.first == "name") {
+                    attachment_info info;
+                    info.filename = p.second;
+                    info.mime_type = normalise_mime_type(h.body);
+                    info.size = part.body.size();
+                    out.push_back(std::move(info));
+                    return;
                 }
             }
         }
     }
-
-    // Recurse
-    for (auto& sub : part.sub_parts) {
-        collect_attachments(*sub, attachments);
-    }
+    for (auto& sub : part.sub_parts) collect(*sub, out);
 }
 
 } // anonymous namespace
 
 std::vector<attachment_info> index_attachments(const parsed_message& msg) {
     std::vector<attachment_info> result;
-    collect_attachments(msg.root_part, result);
+    collect(msg.root_part, result);
     return result;
 }
 

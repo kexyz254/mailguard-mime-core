@@ -1,5 +1,5 @@
 // diagnostic_report.h - MailGuard MIME Core
-// Produces a security-focused diagnostic report for a parsed message.
+// Detailed security-focused diagnostic report.
 
 #ifndef MAILGUARD_DIAGNOSTIC_REPORT_H
 #define MAILGUARD_DIAGNOSTIC_REPORT_H
@@ -15,6 +15,7 @@ struct diagnostic_report {
     size_t header_count;
     size_t attachment_count;
     std::vector<std::string> urls;
+    std::vector<std::string> attachment_details;
 };
 
 diagnostic_report create_diagnostic_report(const parsed_message& msg);

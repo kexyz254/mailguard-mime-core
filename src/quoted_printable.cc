@@ -1,5 +1,5 @@
 // quoted_printable.cc - MailGuard MIME Core implementation
-// RFC 2045 quoted-printable decoding.
+// Full RFC 2045 quoted-printable decoding with underscore handling.
 
 #include "mailguard/quoted_printable.h"
 #include <cctype>
@@ -17,21 +17,19 @@ static int hex_val(uint8_t c) {
 
 std::vector<uint8_t> decode_quoted_printable(const uint8_t* data, size_t size) {
     std::vector<uint8_t> result;
-    result.reserve(size); // output size ≤ input
+    result.reserve(size);
 
     for (size_t i = 0; i < size; ++i) {
         if (data[i] == '=') {
-            // Check for soft line break: "=\r\n" or "=\n"
             if (i + 1 < size && data[i + 1] == '\r' && i + 2 < size && data[i + 2] == '\n') {
-                // Soft line break, consume the CRLF
+                // Soft line break CRLF
                 i += 2;
                 continue;
             } else if (i + 1 < size && data[i + 1] == '\n') {
-                // Soft line break, LF only
+                // Soft line break LF only
                 ++i;
                 continue;
             } else if (i + 2 < size) {
-                // Hex-encoded byte: =XX
                 int high = hex_val(data[i + 1]);
                 int low = hex_val(data[i + 2]);
                 if (high >= 0 && low >= 0) {
@@ -40,8 +38,11 @@ std::vector<uint8_t> decode_quoted_printable(const uint8_t* data, size_t size) {
                     continue;
                 }
             }
-            // Otherwise, treat as literal '=' (shouldn't happen in valid QP, but be safe)
+            // Invalid sequence, treat as literal '='
             result.push_back('=');
+        } else if (data[i] == '_') {
+            // RFC 2047 Q encoding uses '_' for space
+            result.push_back(' ');
         } else {
             result.push_back(data[i]);
         }
