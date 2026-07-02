@@ -1,4 +1,3 @@
-
 // mailguard_header_tests.cc - Unit tests for rfc822_header and header_params
 
 #include "mailguard/rfc822_header.h"
@@ -35,6 +34,27 @@ void test_invalid_header_no_colon() {
     assert(!h.has_value());
 }
 
+void test_empty_input() {
+    byte_view input(nullptr, 0);
+    auto h = rfc822_header::parse(input);
+    assert(!h.has_value());
+}
+
+void test_header_with_leading_space() {
+    byte_view input(reinterpret_cast<const uint8_t*>(" Subject: test\r\n"), 15);
+    auto h = rfc822_header::parse(input);
+    assert(!h.has_value()); // leading space invalidates header name
+}
+
+void test_header_with_encoded_words() {
+    const char* raw = "Subject: =?UTF-8?Q?Hello=20World?=\r\n";
+    byte_view input(reinterpret_cast<const uint8_t*>(raw), strlen(raw));
+    auto h = rfc822_header::parse(input);
+    assert(h.has_value());
+    // The body should have the decoded text "Hello World"
+    assert(h->body.find("Hello World") != std::string::npos);
+}
+
 void test_header_params_basic() {
     std::string body = "text/html; charset=utf-8; boundary=--abc";
     auto params = parse_header_params(body);
@@ -58,13 +78,39 @@ void test_header_params_escaped_quote() {
     assert(params[1].second == "simple");
 }
 
+void test_header_params_empty_body() {
+    std::string body = "";
+    auto params = parse_header_params(body);
+    assert(params.empty());
+}
+
+void test_header_params_only_semicolons() {
+    std::string body = ";;;";
+    auto params = parse_header_params(body);
+    assert(params.empty());
+}
+
+void test_header_params_value_with_semicolon() {
+    std::string body = "key=\"val;ue\"; next=ok";
+    auto params = parse_header_params(body);
+    assert(params.size() == 2);
+    assert(params[0].second == "val;ue");
+    assert(params[1].second == "ok");
+}
+
 int main() {
     test_basic_header();
     test_unfolding_header();
     test_invalid_header_no_colon();
+    test_empty_input();
+    test_header_with_leading_space();
+    test_header_with_encoded_words();
     test_header_params_basic();
     test_header_params_quoted();
     test_header_params_escaped_quote();
+    test_header_params_empty_body();
+    test_header_params_only_semicolons();
+    test_header_params_value_with_semicolon();
     std::cout << "All header/params tests passed.\n";
     return 0;
 }
