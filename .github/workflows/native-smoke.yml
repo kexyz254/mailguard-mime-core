@@ -1,0 +1,26 @@
+name: MailGuard Native Smoke
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native-smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_CXX_COMPILER=clang++
+
+      - name: Build
+        run: cmake --build build --parallel 2
+
+      - name: ClusterFuzzLite build script
+        run: |
+          mkdir -p out
+          SRC="$PWD" OUT="$PWD/out" SANITIZER=address .clusterfuzzlite/build.sh
