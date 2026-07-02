@@ -41,6 +41,9 @@ SOURCES=(
     src/mime_type_utils.cc
     src/received_header_parser.cc
     src/content_type_parser.cc
+    src/smtp_conversation_parser.cc
+    src/email_validator.cc
+    src/html_detector.cc
 )
 
 OBJECTS=()
