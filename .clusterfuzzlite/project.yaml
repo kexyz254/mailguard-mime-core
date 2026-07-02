@@ -1,1 +1,8 @@
+fuzz_targets:
+  - message_fuzzer
+  - header_fuzzer
+  - multipart_fuzzer
+  - transfer_encoding_fuzzer
+  - address_fuzzer
+  - security_policy_fuzzer
 language: c++

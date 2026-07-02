@@ -1,0 +1,15 @@
+From: sender@example.com
+To: recipient@example.com
+Subject: Test
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="boundary123"
+
+--boundary123
+Content-Type: text/plain
+
+Hello world.
+--boundary123
+Content-Type: text/html
+
+<html><body>Hello world.</body></html>
+--boundary123--

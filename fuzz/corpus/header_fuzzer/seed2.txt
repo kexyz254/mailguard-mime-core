@@ -1,0 +1,3 @@
+Subject: This is a long subject line
+ that spans multiple
+ folded lines

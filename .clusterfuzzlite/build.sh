@@ -1,48 +1,58 @@
-#!/bin/bash
-set -euo pipefail
-
-SRC="${SRC:-$(cd "$(dirname "$0")/.." && pwd)}"
-OUT="${OUT:-/tmp/mailguard-fuzz-out}"
-CXX="${CXX:-clang++}"
-SANITIZER="${SANITIZER:-address}"
-
+#!/bin/bash -eu
+SRC="${SRC:-$PWD}"
+OUT="${OUT:-$SRC/out}"
 mkdir -p "$OUT"
 
-COMMON_FLAGS="-std=c++17 -O1 -g -I${SRC}/include -Wall -Wextra -Wpedantic"
-
-case "$SANITIZER" in
-  address)
+CXX="${CXX:-clang++}"
+CXXFLAGS="${CXXFLAGS:--std=c++17 -O1 -g -Wall}"
+SANITIZER="${SANITIZER:-address}"
+if [ "$SANITIZER" = "address" ]; then
     SAN_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
-    SAN_LINK="-fsanitize=address"
-    ;;
-  undefined)
+elif [ "$SANITIZER" = "undefined" ]; then
     SAN_FLAGS="-fsanitize=undefined"
-    SAN_LINK="-fsanitize=undefined"
-    ;;
-  *)
-    SAN_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
-    SAN_LINK="-fsanitize=address"
-    ;;
-esac
+else
+    SAN_FLAGS=""
+fi
 
-FUZZ_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
+LIB_FUZZING_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
 
 SOURCES=(
-  "${SRC}/src/byte_view.cc"
+    src/byte_view.cc
+    src/line_reader.cc
+    src/rfc822_header.cc
+    src/header_params.cc
+    src/address_parser.cc
+    src/mime_boundary.cc
+    src/transfer_encoding.cc
+    src/base64_decoder.cc
+    src/quoted_printable.cc
+    src/multipart_parser.cc
+    src/message_parser.cc
+    src/attachment_index.cc
+    src/url_extractor.cc
+    src/security_policy.cc
+    src/diagnostic_report.cc
 )
 
-OBJS=()
-
+OBJECTS=()
 for src in "${SOURCES[@]}"; do
-  obj="${OUT}/$(basename "$src" .cc).o"
-  "$CXX" $COMMON_FLAGS $SAN_FLAGS -c "$src" -o "$obj"
-  OBJS+=("$obj")
+    obj="$OUT/$(basename "$src" .cc).o"
+    $CXX $CXXFLAGS $SAN_FLAGS -Iinclude -c "$src" -o "$obj"
+    OBJECTS+=("$obj")
 done
 
-for harness in "${SRC}"/fuzz/*_fuzzer.cc; do
-  [ -e "$harness" ] || continue
-  name="$(basename "$harness" .cc)"
-  "$CXX" $COMMON_FLAGS $SAN_FLAGS "$harness" "${OBJS[@]}" $SAN_LINK $FUZZ_ENGINE -o "${OUT}/${name}"
+HARNESSES=(
+    fuzz/message_fuzzer.cc
+    fuzz/header_fuzzer.cc
+    fuzz/multipart_fuzzer.cc
+    fuzz/transfer_encoding_fuzzer.cc
+    fuzz/address_fuzzer.cc
+    fuzz/security_policy_fuzzer.cc
+)
+
+for harness in "${HARNESSES[@]}"; do
+    name=$(basename "$harness" .cc)
+    $CXX $CXXFLAGS $SAN_FLAGS -Iinclude $LIB_FUZZING_ENGINE "$harness" "${OBJECTS[@]}" -o "$OUT/$name"
 done
 
-ls -lh "$OUT"
+echo "Built all fuzz targets in $OUT"

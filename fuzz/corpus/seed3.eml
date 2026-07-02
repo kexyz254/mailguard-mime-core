@@ -1,0 +1,6 @@
+From: =?UTF-8?Q?J=C3=BCrgen?= <j@example.com>
+To: you@example.com
+Subject: QP test
+Content-Transfer-Encoding: quoted-printable
+
+This is a test message with quoted-printable encoding. The =C3=BC character represents =FC.

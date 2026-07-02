@@ -1,0 +1,19 @@
+From: sender@example.com
+To: recipient@example.com
+Subject: File
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="sep"
+
+--sep
+Content-Type: text/plain
+
+See attached.
+
+--sep
+Content-Type: application/octet-stream; name="test.dat"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="test.dat"
+
+YWJjZGVmZ2hpamtsbW5vcA==
+
+--sep--
