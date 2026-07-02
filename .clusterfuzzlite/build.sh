@@ -36,6 +36,8 @@ SOURCES=(
     src/content_disposition.cc
     src/mime_date_parser.cc
     src/rfc2231_parameter_parser.cc
+    src/dkim_signature_parser.cc
+    src/message_id_parser.cc
 )
 
 OBJECTS=()
