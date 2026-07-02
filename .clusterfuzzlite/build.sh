@@ -32,6 +32,10 @@ SOURCES=(
     src/url_extractor.cc
     src/security_policy.cc
     src/diagnostic_report.cc
+    src/mime_encoded_word.cc
+    src/content_disposition.cc
+    src/mime_date_parser.cc
+    src/rfc2231_parameter_parser.cc
 )
 
 OBJECTS=()
