@@ -2,9 +2,9 @@
 
 A small C++17 library and CLI for parsing untrusted RFC 5322/MIME email messages.
 It decodes transfer encodings, indexes attachments, extracts URLs, and produces
-security‑oriented diagnostics for mail gateway pipelines.
+security-oriented diagnostics for mail gateway pipelines.
 
-**Status:** Early development – fuzzing‑first design.
+**Status:** Early development – fuzzing-first design.
 
 ## Structure
 - `include/mailguard/` – Public headers
@@ -16,11 +16,22 @@ security‑oriented diagnostics for mail gateway pipelines.
 ```sh
 cmake -B build -S .
 cmake --build build
+Fuzzing
+Used with ClusterFuzzLite.
 
-### .clusterfuzzlite/build.sh
+text
+
+Save (`Ctrl+S`), close Notepad.
+
+---
+
+## Step 2: Fix `.clusterfuzzlite/build.sh`
 
 ```bash
-cat > .clusterfuzzlite/build.sh << 'EOF'
+notepad .clusterfuzzlite/build.sh
+Replace all content with:
+
+text
 #!/bin/bash -eu
 # build.sh for mailguard-mime-core fuzzing
 mkdir -p build
