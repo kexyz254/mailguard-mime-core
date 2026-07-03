@@ -4,11 +4,16 @@
 #include <string>
 #include <vector>
 #include <set>
+
 namespace mailguard {
-struct sanitizer_config {
+
+struct html_sanitizer_config {
     std::set<std::string> allowed_tags;
     std::set<std::string> allowed_attributes;
 };
-std::string sanitize_html(const std::string& html, const sanitizer_config& cfg = {});
-}
+
+std::string sanitize_html(const std::string& html,
+                          const html_sanitizer_config& cfg = {});
+
+} // namespace mailguard
 #endif

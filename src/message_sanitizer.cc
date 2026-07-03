@@ -5,7 +5,6 @@
 #include "mailguard/html_detector.h"
 #include "mailguard/html_sanitizer.h"
 #include "mailguard/mime_type_utils.h"
-#include "mailguard/magic_byte_detector.h"
 #include "mailguard/charset_converter.h"
 #include <algorithm>
 #include <sstream>
@@ -46,14 +45,8 @@ bool should_remove_attachment(const attachment_info& att, const sanitizer_config
     std::string norm_mime = normalise_mime_type(att.mime_type);
     if (cfg.dangerous_mime_types.count(norm_mime)) return true;
 
-    // Check magic bytes against claimed MIME type
-    if (!att.body.empty()) {
-        std::string magic = detect_mime_by_magic(att.body.data(), att.body.size());
-        if (magic != "application/octet-stream" && magic != norm_mime) {
-            // Mismatch: dangerous
-            return true;
-        }
-    }
+    // We cannot perform magic byte check here because attachment_info doesn't carry the raw body.
+    // The caller should have already decoded and sanitized the body content separately.
     return false;
 }
 

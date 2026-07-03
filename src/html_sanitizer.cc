@@ -17,8 +17,8 @@ std::string lower(const std::string& s) {
 }
 }
 
-std::string sanitize_html(const std::string& html, const sanitizer_config& config) {
-    sanitizer_config cfg = config;
+std::string sanitize_html(const std::string& html, const html_sanitizer_config& config) {
+    html_sanitizer_config cfg = config;
     if (cfg.allowed_tags.empty()) {
         cfg.allowed_tags = {"p","br","b","i","u","em","strong","a","img","div","span",
                             "table","tr","td","th","thead","tbody","ul","ol","li",
