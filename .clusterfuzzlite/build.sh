@@ -45,6 +45,9 @@ SOURCES=(
     src/email_validator.cc
     src/html_detector.cc
     src/corpus_generator.cc
+    src/dkim_body_hasher.cc
+    src/spf_record_parser.cc
+    src/dmarc_record_parser.cc
 )
 
 OBJECTS=()
