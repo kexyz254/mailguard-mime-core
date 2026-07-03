@@ -34,6 +34,7 @@ check_file() {
 }
 
 SOURCES=(
+    src/mime_type_registry.cc
     src/byte_view.cc
     src/line_reader.cc
     src/rfc822_header.cc
