@@ -1,11 +1,19 @@
 #!/bin/bash -eu
+
+echo "=== MailGuard MIME Core Fuzz Build ==="
 SRC="${SRC:-$PWD}"
 OUT="${OUT:-$SRC/out}"
 mkdir -p "$OUT"
+echo "SRC=$SRC"
+echo "OUT=$OUT"
 
 CXX="${CXX:-clang++}"
 CXXFLAGS="${CXXFLAGS:--std=c++17 -O1 -g -Wall}"
 SANITIZER="${SANITIZER:-address}"
+echo "CXX=$CXX"
+echo "SANITIZER=$SANITIZER"
+echo "CXXFLAGS=$CXXFLAGS"
+
 if [ "$SANITIZER" = "address" ]; then
     SAN_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
 elif [ "$SANITIZER" = "undefined" ]; then
@@ -15,21 +23,17 @@ else
 fi
 
 LIB_FUZZING_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
+echo "LIB_FUZZING_ENGINE=$LIB_FUZZING_ENGINE"
+
+# Error checking function
+check_file() {
+    if [ ! -f "$1" ]; then
+        echo "FATAL: Required source file missing: $1" >&2
+        exit 1
+    fi
+}
 
 SOURCES=(
-    tests/mailguard_end_to_end_tests.cc
-    src/received_chain_analyzer.cc
-    src/charset_converter.cc
-    src/mime_sniffer.cc
-    src/magic_byte_detector.cc
-    src/mime_header_codec.cc
-    src/charset_alias_table.cc
-    src/smtp_command_parser.cc
-    src/email_canonicalizer.cc
-    src/mime_lookup_tables.cc
-    src/mime_core_table.cc
-    src/mime_core_table.cc
-    src/message_builder.cc
     src/byte_view.cc
     src/line_reader.cc
     src/rfc822_header.cc
@@ -61,13 +65,29 @@ SOURCES=(
     src/dkim_body_hasher.cc
     src/spf_record_parser.cc
     src/dmarc_record_parser.cc
+    src/mime_lookup_tables.cc
+    src/mime_core_table.cc
+    src/message_builder.cc
+    src/smtp_command_parser.cc
+    src/email_canonicalizer.cc
+    src/mime_header_codec.cc
+    src/charset_alias_table.cc
+    src/magic_byte_detector.cc
+    src/mime_sniffer.cc
+    src/charset_converter.cc
+    src/received_chain_analyzer.cc
     src/html_sanitizer.cc
+    src/diagnostic_histogram.cc
+    tests/mailguard_end_to_end_tests.cc
 )
 
+echo "=== Building library objects ==="
 OBJECTS=()
 for src in "${SOURCES[@]}"; do
+    check_file "$src"
     obj="$OUT/$(basename "$src" .cc).o"
-    $CXX $CXXFLAGS $SAN_FLAGS -Iinclude -c "$src" -o "$obj"
+    echo "  Compiling $src -> $obj"
+    $CXX $CXXFLAGS $SAN_FLAGS -I"${SRC}/include" -c "$src" -o "$obj"
     OBJECTS+=("$obj")
 done
 
@@ -80,9 +100,12 @@ HARNESSES=(
     fuzz/security_policy_fuzzer.cc
 )
 
+echo "=== Building fuzz targets ==="
 for harness in "${HARNESSES[@]}"; do
+    check_file "$harness"
     name=$(basename "$harness" .cc)
-    $CXX $CXXFLAGS $SAN_FLAGS -Iinclude $LIB_FUZZING_ENGINE "$harness" "${OBJECTS[@]}" -o "$OUT/$name"
+    echo "  Linking $name"
+    $CXX $CXXFLAGS $SAN_FLAGS -I"${SRC}/include" $LIB_FUZZING_ENGINE "$harness" "${OBJECTS[@]}" -o "$OUT/$name"
 done
 
-echo "Built all fuzz targets in $OUT"
+echo "=== Built all fuzz targets in $OUT ==="
