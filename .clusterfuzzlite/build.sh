@@ -17,6 +17,7 @@ fi
 LIB_FUZZING_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
 
 SOURCES=(
+    tests/mailguard_end_to_end_tests.cc
     src/received_chain_analyzer.cc
     src/charset_converter.cc
     src/mime_sniffer.cc
