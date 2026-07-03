@@ -17,6 +17,8 @@ fi
 LIB_FUZZING_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
 
 SOURCES=(
+    src/mime_header_codec.cc
+    src/charset_alias_table.cc
     src/smtp_command_parser.cc
     src/email_canonicalizer.cc
     src/mime_lookup_tables.cc
