@@ -83,6 +83,7 @@ SOURCES=(
     src/diagnostic_histogram.cc
     tests/mailguard_end_to_end_tests.cc
     src/message_sanitizer.cc
+    src/mime_walker.cc
 )
 
 echo "=== Building library objects ==="
