@@ -1,4 +1,4 @@
-// html_sanitizer.cc – HTML sanitizer for email bodies
+// html_sanitizer.cc – Strips dangerous HTML elements and attributes
 #include "mailguard/html_sanitizer.h"
 #include <cctype>
 #include <algorithm>
@@ -19,7 +19,6 @@ std::string lower(const std::string& s) {
 
 std::string sanitize_html(const std::string& html, const sanitizer_config& config) {
     sanitizer_config cfg = config;
-    // Default allowed tags if not set
     if (cfg.allowed_tags.empty()) {
         cfg.allowed_tags = {"p","br","b","i","u","em","strong","a","img","div","span",
                             "table","tr","td","th","thead","tbody","ul","ol","li",
@@ -32,7 +31,6 @@ std::string sanitize_html(const std::string& html, const sanitizer_config& confi
     std::string out;
     size_t pos = 0;
     while (pos < html.size()) {
-        // Copy text until we hit '<'
         size_t tag_start = html.find('<', pos);
         if (tag_start == std::string::npos) {
             out += html.substr(pos);
@@ -40,21 +38,18 @@ std::string sanitize_html(const std::string& html, const sanitizer_config& confi
         }
         out += html.substr(pos, tag_start - pos);
         pos = tag_start;
-        // We're at '<'
+
         if (pos + 1 < html.size() && html[pos+1] == '/') {
-            // Closing tag
             size_t end = html.find('>', pos);
             if (end == std::string::npos) { out += '<'; ++pos; continue; }
             std::string tag = html.substr(pos + 2, end - pos - 2);
             size_t space = tag.find(' ');
             if (space != std::string::npos) tag = tag.substr(0, space);
-            std::string tag_lower = lower(tag);
-            if (cfg.allowed_tags.count(tag_lower)) {
+            if (cfg.allowed_tags.count(lower(tag))) {
                 out += html.substr(pos, end - pos + 1);
             }
             pos = end + 1;
         } else {
-            // Opening or self-closing tag
             size_t end = html.find('>', pos);
             if (end == std::string::npos) { out += '<'; ++pos; continue; }
             std::string tag_section = html.substr(pos + 1, end - pos - 1);
@@ -62,11 +57,8 @@ std::string sanitize_html(const std::string& html, const sanitizer_config& confi
             std::string tag_name = (space == std::string::npos) ? tag_section : tag_section.substr(0, space);
             if (!tag_name.empty() && tag_name.back() == '/') tag_name.pop_back();
             std::string tag_lower = lower(tag_name);
-            if (!cfg.allowed_tags.count(tag_lower)) {
-                pos = end + 1;
-                continue;
-            }
-            // Rebuild tag with only allowed attributes
+            if (!cfg.allowed_tags.count(tag_lower)) { pos = end + 1; continue; }
+
             std::string rebuilt = "<" + tag_name;
             if (space != std::string::npos) {
                 std::string attrs = tag_section.substr(space + 1);
@@ -77,7 +69,6 @@ std::string sanitize_html(const std::string& html, const sanitizer_config& confi
                     size_t name_start = ap;
                     while (ap < attrs.size() && attrs[ap] != '=' && attrs[ap] != ' ' && attrs[ap] != '\t' && attrs[ap] != '>') ++ap;
                     std::string attr_name = attrs.substr(name_start, ap - name_start);
-                    std::string attr_lower = lower(attr_name);
                     skip_ws(attrs, ap);
                     std::string attr_value;
                     if (ap < attrs.size() && attrs[ap] == '=') {
@@ -89,14 +80,14 @@ std::string sanitize_html(const std::string& html, const sanitizer_config& confi
                                 if (attrs[ap] == '\\') attr_value.push_back(attrs[ap++]);
                                 attr_value.push_back(attrs[ap++]);
                             }
-                            if (ap < attrs.size()) ++ap; // closing quote
+                            if (ap < attrs.size()) ++ap;
                         } else {
                             while (ap < attrs.size() && attrs[ap] != ' ' && attrs[ap] != '\t' && attrs[ap] != '>') {
                                 attr_value.push_back(attrs[ap++]);
                             }
                         }
                     }
-                    if (cfg.allowed_attributes.count(attr_lower) || attr_lower.find("data-") == 0) {
+                    if (cfg.allowed_attributes.count(lower(attr_name)) || lower(attr_name).find("data-") == 0) {
                         rebuilt += " " + attr_name + "=\"" + attr_value + "\"";
                     }
                 }

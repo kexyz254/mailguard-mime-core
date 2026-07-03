@@ -5,42 +5,30 @@
 using namespace mailguard;
 
 void test_allow_basic() {
-    std::string html = "<p>Hello</p>";
-    assert(sanitize_html(html) == html);
+    assert(sanitize_html("<p>Hello</p>") == "<p>Hello</p>");
 }
-
 void test_strip_script() {
-    std::string html = "<script>evil</script><p>ok</p>";
-    std::string sane = sanitize_html(html);
-    assert(sane.find("<script>") == std::string::npos);
-    assert(sane.find("<p>") != std::string::npos);
+    auto s = sanitize_html("<script>evil</script><p>ok</p>");
+    assert(s.find("<script>") == std::string::npos && s.find("<p>") != std::string::npos);
 }
-
-void test_strip_event_handler() {
-    std::string html = "<p onclick='x'>Text</p>";
-    std::string sane = sanitize_html(html);
-    assert(sane.find("onclick") == std::string::npos);
+void test_strip_onclick() {
+    auto s = sanitize_html("<p onclick='x'>Text</p>");
+    assert(s.find("onclick") == std::string::npos);
 }
-
 void test_keep_href() {
-    std::string html = "<a href=\"http://example.com\">Link</a>";
-    std::string sane = sanitize_html(html);
-    assert(sane.find("href=") != std::string::npos);
+    auto s = sanitize_html("<a href=\"http://a.com\">Link</a>");
+    assert(s.find("href=") != std::string::npos);
 }
-
 void test_strip_unknown_tag() {
     sanitizer_config cfg;
     cfg.allowed_tags = {"p"};
-    std::string html = "<div>Div</div><p>Para</p>";
-    std::string sane = sanitize_html(html, cfg);
-    assert(sane.find("<div>") == std::string::npos);
-    assert(sane.find("<p>") != std::string::npos);
+    auto s = sanitize_html("<div>X</div><p>Y</p>", cfg);
+    assert(s.find("<div>") == std::string::npos && s.find("<p>") != std::string::npos);
 }
-
 int main() {
     test_allow_basic();
     test_strip_script();
-    test_strip_event_handler();
+    test_strip_onclick();
     test_keep_href();
     test_strip_unknown_tag();
     std::cout << "All sanitizer tests passed.\n";

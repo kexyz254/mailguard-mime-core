@@ -8,9 +8,7 @@ namespace mailguard {
 struct sanitizer_config {
     std::set<std::string> allowed_tags;
     std::set<std::string> allowed_attributes;
-    bool remove_unknown_tags;
-    bool remove_comments;
 };
-std::string sanitize_html(const std::string& html, const sanitizer_config& config = sanitizer_config{});
+std::string sanitize_html(const std::string& html, const sanitizer_config& cfg = {});
 }
 #endif
