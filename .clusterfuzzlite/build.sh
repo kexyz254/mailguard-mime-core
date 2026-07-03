@@ -34,6 +34,7 @@ check_file() {
 }
 
 SOURCES=(
+    src/auth_verdict.cc
     src/mime_type_registry.cc
     src/byte_view.cc
     src/line_reader.cc
