@@ -86,6 +86,7 @@ SOURCES=(
     src/mime_walker.cc
     src/mime_part_builder.cc
     src/content_type_serializer.cc
+    src/mime_version_validator.cc
 )
 
 echo "=== Building library objects ==="
