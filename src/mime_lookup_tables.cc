@@ -141,3 +141,46 @@ const std::unordered_map<std::string, std::string> charset_aliases = {
 
 } // namespace tables
 } // namespace mailguard
+
+// Additional security-critical MIME types and extensions
+const std::unordered_map<std::string, std::string> security_risky_types = {
+    {"application/x-msdownload", "executable"}, {"application/x-msdos-program", "executable"},
+    {"application/x-ms-shortcut", "shortcut"}, {"application/x-msi", "installer"},
+    {"application/x-java-applet", "applet"}, {"application/x-java-jnlp-file", "jnlp"},
+    {"application/x-shockwave-flash", "flash"}, {"application/x-silverlight-app", "silverlight"},
+    {"text/html", "html"}, {"text/javascript", "script"}, {"application/javascript", "script"},
+    {"text/vbscript", "script"}, {"text/xml", "xml"}, {"application/xml", "xml"},
+    {"application/xhtml+xml", "html"}, {"image/svg+xml", "svg"},
+    {"application/pdf", "pdf"}, {"application/postscript", "ps"},
+    {"application/x-iso9660-image", "iso"}, {"application/x-raw-disk-image", "diskimage"},
+    {"application/x-apple-diskimage", "dmg"}, {"application/vnd.ms-htmlhelp", "chm"},
+    {"application/x-msmetafile", "emf"}, {"application/x-msbinder", "msi"}
+};
+
+// Mapping from MIME type to file extension (reverse of earlier table)
+const std::unordered_map<std::string, std::string> mime_to_extension_extended = {
+    {"image/jpeg","jpg"},{"image/png","png"},{"image/gif","gif"},{"image/bmp","bmp"},
+    {"image/tiff","tiff"},{"image/webp","webp"},{"image/svg+xml","svg"},
+    {"audio/mpeg","mp3"},{"audio/mp4","m4a"},{"audio/ogg","ogg"},{"audio/wav","wav"},
+    {"audio/flac","flac"},{"audio/aac","aac"},
+    {"video/mp4","mp4"},{"video/mpeg","mpeg"},{"video/ogg","ogv"},{"video/quicktime","mov"},
+    {"video/webm","webm"},{"video/x-msvideo","avi"},{"video/x-ms-wmv","wmv"},
+    {"text/plain","txt"},{"text/html","html"},{"text/css","css"},{"text/csv","csv"},
+    {"text/javascript","js"},{"text/xml","xml"},
+    {"application/pdf","pdf"},{"application/zip","zip"},{"application/gzip","gz"},
+    {"application/x-tar","tar"},{"application/x-7z-compressed","7z"},
+    {"application/x-rar-compressed","rar"},{"application/x-bzip2","bz2"},
+    {"application/msword","doc"},{"application/vnd.ms-excel","xls"},
+    {"application/vnd.ms-powerpoint","ppt"},
+    {"application/vnd.openxmlformats-officedocument.wordprocessingml.document","docx"},
+    {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","xlsx"},
+    {"application/vnd.openxmlformats-officedocument.presentationml.presentation","pptx"},
+    {"application/vnd.oasis.opendocument.text","odt"},
+    {"application/vnd.oasis.opendocument.spreadsheet","ods"},
+    {"application/vnd.oasis.opendocument.presentation","odp"},
+    {"font/ttf","ttf"},{"font/otf","otf"},{"font/woff","woff"},{"font/woff2","woff2"},
+    {"message/rfc822","eml"},{"application/epub+zip","epub"},
+    {"application/java-archive","jar"},{"application/x-msdownload","exe"},
+    {"application/x-debian-package","deb"},{"application/x-apple-diskimage","dmg"},
+    {"application/x-iso9660-image","iso"},{"application/vnd.android.package-archive","apk"}
+};
