@@ -17,6 +17,7 @@ fi
 LIB_FUZZING_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
 
 SOURCES=(
+    src/received_chain_analyzer.cc
     src/charset_converter.cc
     src/mime_sniffer.cc
     src/magic_byte_detector.cc
