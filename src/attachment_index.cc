@@ -1,10 +1,11 @@
 // attachment_index.cc - Enhanced attachment indexer.
-
+// attachment_index.cc - MailGuard MIME Core implementation
 #include "mailguard/attachment_index.h"
 #include "mailguard/rfc822_header.h"
 #include "mailguard/header_params.h"
 #include "mailguard/content_disposition.h"
 #include "mailguard/rfc2231_parameter_parser.h"
+#include "mailguard/mime_type_utils.h"   // <-- add this
 #include <string>
 #include <vector>
 
