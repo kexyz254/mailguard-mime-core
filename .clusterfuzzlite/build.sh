@@ -59,6 +59,7 @@ SOURCES=(
     src/dkim_body_hasher.cc
     src/spf_record_parser.cc
     src/dmarc_record_parser.cc
+    src/html_sanitizer.cc
 )
 
 OBJECTS=()
