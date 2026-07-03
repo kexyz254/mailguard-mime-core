@@ -161,6 +161,5 @@ std::string message_builder::build() const {
     return msg.str();
 }
 
-std::string build_part(const part_desc& part) const { return ""; } // stub
 
 } // namespace mailguard
