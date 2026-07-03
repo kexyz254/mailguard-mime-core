@@ -17,6 +17,7 @@ fi
 LIB_FUZZING_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
 
 SOURCES=(
+    src/message_builder.cc
     src/byte_view.cc
     src/line_reader.cc
     src/rfc822_header.cc
