@@ -29,10 +29,11 @@ threat_score analyze_email_threat(const parsed_message& msg,
     for (const auto& att : attachments) {
         if (att.size > 10*1024*1024) { ts.score += 20; ts.findings.push_back("Large attachment: "+att.filename); }
         if (att.mime_type == "application/x-msdownload") { ts.score += 30; ts.findings.push_back("Executable attachment: "+att.filename); }
-        // Check magic bytes for mismatch
-        std::string magic = detect_mime_by_magic(att.body.empty() ? nullptr : att.body.data(), att.body.size());
-        if (magic != "application/octet-stream" && magic != att.mime_type) {
-            ts.score += 25; ts.findings.push_back("MIME type mismatch: " + att.filename + " claims " + att.mime_type + " but is " + magic);
+                // Check for known dangerous MIME type patterns
+        if (att.mime_type.find("application/x-msdownload") != std::string::npos ||
+            att.mime_type.find("application/x-msdos") != std::string::npos) {
+            ts.score += 25;
+            ts.findings.push_back("Executable MIME type: " + att.mime_type);
         }
     }
     // URL scanning

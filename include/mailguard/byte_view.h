@@ -23,7 +23,7 @@ public:
     constexpr byte_view(const char (&literal)[N]) noexcept
         : data_(reinterpret_cast<const uint8_t*>(literal)), size_(N - 1) {}
 
-    explicit constexpr byte_view(std::string_view sv) noexcept
+    explicit byte_view(std::string_view sv) noexcept
         : data_(reinterpret_cast<const uint8_t*>(sv.data())), size_(sv.size()) {}
 
     constexpr const uint8_t* data() const noexcept { return data_; }
