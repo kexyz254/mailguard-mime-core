@@ -12,14 +12,14 @@ static int clamp(int v, int lo, int hi) { return std::max(lo, std::min(hi, v)); 
 threat_score analyze_email_threat(const parsed_message& msg,
                                   const std::string& spf_record,
                                   const std::vector<dkim_signature>& dkim_sigs,
-                                  const std::string& dmarc_record,
+                                  const std::string& dmarc_record_str,
                                   const std::vector<std::string>& received_headers) {
     threat_score ts{};
     // Authentication check
     std::string from_domain;
     for (const auto& h : msg.headers)
         if (h.name == "from") { size_t at = h.body.find('@'); if (at != std::string::npos) from_domain = h.body.substr(at+1); break; }
-    auto auth = evaluate_auth(spf_record, dkim_sigs, dmarc_record, from_domain);
+    auto auth = evaluate_auth(spf_record, dkim_sigs, dmarc_record_str, from_domain);
     if (!auth.spf_pass) { ts.score += 15; ts.findings.push_back("SPF failed"); }
     if (!auth.dkim_pass) { ts.score += 15; ts.findings.push_back("DKIM failed or missing"); }
     if (auth.disposition == "reject") { ts.score += 30; ts.findings.push_back("DMARC policy is reject"); }

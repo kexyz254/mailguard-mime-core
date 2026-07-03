@@ -16,7 +16,7 @@ struct auth_result {
 };
 auth_result evaluate_auth(const std::string& spf_record,
                           const std::vector<dkim_signature>& dkim_sigs,
-                          const std::string& dmarc_record,
+                          const std::string& dmarc_record_str,
                           const std::string& header_from_domain);
 }
 #endif

@@ -16,7 +16,7 @@ struct threat_score {
 threat_score analyze_email_threat(const parsed_message& msg,
                                   const std::string& spf_record,
                                   const std::vector<dkim_signature>& dkim_sigs,
-                                  const std::string& dmarc_record,
+                                  const std::string& dmarc_record_str,
                                   const std::vector<std::string>& received_headers);
 }
 #endif

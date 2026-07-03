@@ -3,7 +3,7 @@
 namespace mailguard {
 auth_result evaluate_auth(const std::string& spf_record,
                           const std::vector<dkim_signature>& dkim_sigs,
-                          const std::string& dmarc_record,
+                          const std::string& dmarc_record_str,
                           const std::string& header_from_domain) {
     auth_result res;
     // SPF
@@ -18,7 +18,7 @@ auth_result evaluate_auth(const std::string& spf_record,
         }
     }
     // DMARC
-    dmarc_record dmarc = parse_dmarc_record(dmarc_record);
+    dmarc_record dmarc = parse_dmarc_record(dmarc_record_str);
     res.dmarc_pass = is_dmarc_valid(dmarc) && (dmarc.policy != "reject" || res.spf_pass || res.dkim_pass);
     res.dmarc_policy = dmarc.policy;
     // Disposition
