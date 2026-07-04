@@ -1,3 +1,5 @@
+#include <cstddef>
+#include <cstdint>
 // charset_converter.h – Charset validation, detection, and normalisation
 #ifndef MAILGUARD_CHARSET_CONVERTER_H
 #define MAILGUARD_CHARSET_CONVERTER_H

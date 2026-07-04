@@ -1,64 +1,68 @@
-#!/bin/bash -eu
-echo "=== MailGuard MIME Core Fuzz Build ==="
-SRC="${SRC:-$PWD}"
-OUT="${OUT:-$SRC/out}"
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${SRC:=$PWD}"
+: "${OUT:=$SRC/out}"
+: "${CC:=clang}"
+: "${CXX:=clang++}"
+: "${LIB_FUZZING_ENGINE:=-fsanitize=fuzzer}"
+
 mkdir -p "$OUT"
-echo "SRC=$SRC"
-echo "OUT=$OUT"
+cd "$SRC"
 
-CXX="${CXX:-clang++}"
-CXXFLAGS="${CXXFLAGS:--std=c++17 -O1 -g -Wall}"
-SANITIZER="${SANITIZER:-address}"
-echo "CXX=$CXX"
-echo "SANITIZER=$SANITIZER"
-echo "CXXFLAGS=$CXXFLAGS"
-
-if [ "$SANITIZER" = "address" ]; then
-    SAN_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
-elif [ "$SANITIZER" = "undefined" ]; then
-    SAN_FLAGS="-fsanitize=undefined"
-else
-    SAN_FLAGS=""
-fi
-
-LIB_FUZZING_ENGINE="${LIB_FUZZING_ENGINE:--fsanitize=fuzzer}"
-echo "LIB_FUZZING_ENGINE=$LIB_FUZZING_ENGINE"
-
-check_file() {
-    if [ ! -f "$1" ]; then
-        echo "FATAL: Required source file missing: $1" >&2
-        exit 1
-    fi
-}
-
-# Automatically collect all existing .cc files under src/
-SOURCES=($(ls src/*.cc 2>/dev/null))
-
-echo "=== Building library objects ==="
-OBJECTS=()
-for src in "${SOURCES[@]}"; do
-    check_file "$src"
-    obj="$OUT/$(basename "$src" .cc).o"
-    echo "  Compiling $src -> $obj"
-    $CXX $CXXFLAGS $SAN_FLAGS -I"${SRC}/include" -c "$src" -o "$obj"
-    OBJECTS+=("$obj")
-done
-
-HARNESSES=(
-    fuzz/message_fuzzer.cc
-    fuzz/header_fuzzer.cc
-    fuzz/multipart_fuzzer.cc
-    fuzz/transfer_encoding_fuzzer.cc
-    fuzz/address_fuzzer.cc
-    fuzz/security_policy_fuzzer.cc
+COMMON_FLAGS=(
+  -O1
+  -g
+  -include
+  "$SRC/.clusterfuzzlite/fuzz_compat.h"
+  -fno-omit-frame-pointer
+  -fsanitize=address,undefined
+  -Wall
+  -Wextra
+  -Wno-unused-parameter
 )
 
-echo "=== Building fuzz targets ==="
-for harness in "${HARNESSES[@]}"; do
-    check_file "$harness"
-    name=$(basename "$harness" .cc)
-    echo "  Linking $name"
-    $CXX $CXXFLAGS $SAN_FLAGS -I"${SRC}/include" $LIB_FUZZING_ENGINE "$harness" "${OBJECTS[@]}" -o "$OUT/$name"
+CXXFLAGS=(
+  -std=c++17
+  "${COMMON_FLAGS[@]}"
+)
+
+INCLUDES=()
+[ -d "$SRC/include" ] && INCLUDES+=("-I$SRC/include")
+[ -d "$SRC/src" ] && INCLUDES+=("-I$SRC/src")
+[ -d "$SRC" ] && INCLUDES+=("-I$SRC")
+
+NATIVE_SOURCES=()
+
+while IFS= read -r f; do
+  case "$f" in
+    */fuzz/*|*/tests/*|*/test/*|*/examples/*|*/build/*|*/out/*|*/main.cc|*/main.cpp)
+      ;;
+    *)
+      NATIVE_SOURCES+=("$f")
+      ;;
+  esac
+done < <(find "$SRC" -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' \) | sort)
+
+OBJ_DIR="$OUT/native_objects"
+rm -rf "$OBJ_DIR"
+mkdir -p "$OBJ_DIR"
+
+OBJS=()
+for src in "${NATIVE_SOURCES[@]}"; do
+  obj="$OBJ_DIR/$(echo "${src#$SRC/}" | tr '/.' '__').o"
+  "$CXX" "${CXXFLAGS[@]}" "${INCLUDES[@]}" -c "$src" -o "$obj"
+  OBJS+=("$obj")
 done
 
-echo "=== Built all fuzz targets in $OUT ==="
+for harness in "$SRC"/fuzz/*_fuzzer.cc "$SRC"/fuzz/*_fuzzer.cpp; do
+  [ -f "$harness" ] || continue
+  name="$(basename "$harness")"
+  name="${name%.*}"
+
+  "$CXX" "${CXXFLAGS[@]}" "${INCLUDES[@]}" \
+    "$LIB_FUZZING_ENGINE" \
+    "${OBJS[@]}" \
+    "$harness" \
+    -o "$OUT/$name"
+done

@@ -1,8 +1,11 @@
 #include "mailguard/charset_converter.h"
+
+#include <cstdint>
 #include <algorithm>
 #include <cctype>
 #include <string>
 #include <vector>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace mailguard {
